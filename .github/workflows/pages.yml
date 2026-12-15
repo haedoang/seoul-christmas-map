@@ -1,0 +1,78 @@
+name: Seoul crowd map
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '3,13,23,33,43,53 * * * *'
+
+concurrency:
+  group: seoul-map
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.ENABLE_SCHEDULE == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Restore the last successful snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(gh run list --workflow pages.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$previous" ]; then
+            available=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$previous/artifacts" --jq '.artifacts[] | select(.name == "snapshot" and .expired == false) | .id')
+            if [ -n "$available" ]; then
+              gh run download "$previous" --name snapshot --dir dist/previous
+            fi
+          fi
+      - name: Collect Seoul observations and build the site
+        env:
+          SEOUL_API_KEY: ${{ secrets.SEOUL_API_KEY }}
+          STALE_MINUTES: ${{ vars.STALE_MINUTES }}
+        run: |
+          test -n "$SEOUL_API_KEY"
+          node dist/pages.js
+      - uses: actions/upload-artifact@v7
+        with:
+          name: snapshot
+          path: dist/site/crowd.json
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: vars.ENABLE_PAGES != 'true'
+        with:
+          name: seoul-map
+          path: dist/site/
+          retention-days: 1
+      - uses: actions/upload-pages-artifact@v5
+        if: vars.ENABLE_PAGES == 'true'
+        with:
+          path: dist/site/
+
+  deploy:
+    needs: build
+    if: vars.ENABLE_PAGES == 'true'
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

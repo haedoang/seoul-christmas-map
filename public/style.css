@@ -1,0 +1,67 @@
+*{box-sizing:border-box}
+:root{--pine:#103f37;--cream:#fff9ec;--berry:#b72e36;--banner:94px}
+body{margin:0;background:var(--cream);color:var(--pine);font:15px system-ui,sans-serif;letter-spacing:-.035em;--tone:#205846}
+header,footer,.summary{display:flex;align-items:center}
+header{height:var(--banner);position:relative;overflow:hidden;padding:12px 0 0 5%;background:
+ radial-gradient(circle,#fff9 1px,transparent 1.5px) 0 0/53px 41px,
+ radial-gradient(circle,#fff6 .8px,transparent 1px) 12px 14px/37px 59px,
+ linear-gradient(105deg,#062f2b,#145449);color:var(--cream)}
+header:before{content:"";position:absolute;inset:0 0 auto;height:20px;background:
+ radial-gradient(ellipse 4px 5px at 50% 6px,#fffad4 55%,#ffcc61 88%,transparent),
+ radial-gradient(circle at 50% 6px,#ffc95180,transparent 13px);background-size:31px 100%}
+.sky{height:100%;position:absolute;bottom:-1px;right:2%}
+.heading{z-index:1;text-shadow:0 1px 4px #06382e}
+.season{font:bold 11px Georgia,serif;letter-spacing:.2em;color:#ffdb8e}
+h1{font-size:clamp(17px,4.7vw,26px);margin:4px 0 0;letter-spacing:-.055em}
+main{position:relative;height:calc(100dvh - var(--banner));display:grid;grid-template-rows:minmax(230px,1fr) auto}
+#map{background:#e0ebe6;font-family:inherit}
+button{border:0;border-radius:20px;padding:10px 15px;font:700 13px system-ui;color:white;background:var(--berry);cursor:pointer}
+button:focus-visible{outline:3px solid #e39620;outline-offset:2px}
+#overview{position:absolute;top:8px;left:8px;z-index:2;box-shadow:0 2px 8px #16383130}
+#pin{z-index:1;background:var(--cream);padding:9px 13px;border:2px solid #c59b56;border-radius:16px;text-align:center;box-shadow:0 4px 20px #10292540;line-height:1.45;cursor:pointer}
+#pin:after{content:"";position:absolute;left:calc(50% - 7px);bottom:-9px;width:14px;height:14px;background:inherit;transform:rotate(45deg);border:solid #c59b56;border-width:0 2px 2px 0}
+#pin strong,#pin small,.summary strong{display:block}
+#pin strong{font-size:14px;margin-top:4px}
+#pin small{font-size:12px}
+#pin .range{font-size:14px}
+.flags{color:#a12f22;font-weight:700;font-size:13px}
+.place{padding:5px 6px;background:var(--tone);border:2px solid white;border-radius:10px;color:white;box-shadow:0 2px 6px #0a282650;font-size:12px;white-space:nowrap}
+.place span{display:none}
+article{padding:14px 16px;background:var(--cream);border-top:4px solid transparent;border-image:repeating-linear-gradient(115deg,#b72e36 0 10px,#fff9ec 10px 15px,#145449 15px 25px,#fff9ec 25px 30px) 4;z-index:1}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:14px}
+nav button{border-radius:10px;padding:5px 1px;color:var(--pine);background:#fffef9;border:1px solid #e1d6be;font-size:14px}
+nav button[aria-pressed=true]{background:#ffefe6;border-color:var(--berry);box-shadow:inset 0 0 0 1px var(--berry)}
+nav span{display:block;font-size:12px;color:var(--tone)}
+h2{font-size:20px;margin:0 0 10px;letter-spacing:-.05em}
+h2:before{content:"✦";color:var(--berry);margin-right:6px}
+.summary{gap:15px;font-size:12px;color:#526960}
+.level{display:inline-block;border-radius:30px;padding:4px 13px;color:white;background:var(--tone);font-size:15px}
+.summary .level{font-size:19px;padding:8px 14px;white-space:nowrap}
+.summary strong{font-size:clamp(17px,5vw,22px);color:#163831}
+dl{display:grid;grid-template-columns:auto 1fr;row-gap:4px;border-top:1px dashed #ceb994;padding-top:10px;margin:10px 0;font-size:14px}
+dd{text-align:right;margin:0;font-variant-numeric:tabular-nums}
+p{padding:8px 11px;background:#f2efdf;border-radius:10px;color:#425a50;font-size:13px;line-height:1.45;word-break:keep-all;margin:10px 0}
+footer{justify-content:space-between;font-size:13px}
+a{color:#395e51}
+@media(min-width:760px){
+  main{grid-template-columns:1fr 390px;grid-template-rows:1fr;align-items:center}
+  #map{height:100%}
+  article{padding:22px;border:0}
+  nav{gap:8px;margin-bottom:24px}
+  nav button{padding:10px 2px;font-size:16px}
+  dl,p{margin:18px 0}
+}
+@media(max-width:520px){
+  :root{--banner:82px}
+  .sky{right:-4px;height:auto;width:36%}
+  .season{font-size:9px}
+}
+@media(max-height:790px) and (max-width:759px){
+  :root{--banner:72px}
+  article{padding:8px 13px}
+  nav{gap:4px}
+  nav button{padding:3px 0}
+  h2,dl,p,nav{margin:0 0 7px}
+  dl{margin-top:7px;padding-top:6px}
+  p{padding:6px 9px}
+}

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서울 크리스마스 혼잡도 지도</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./map.css">
+<link rel="stylesheet" href="./style.css">
+<header>
+  <div class="heading">
+    <div class="season">✦ &nbsp; CHRISTMAS IN SEOUL</div>
+    <h1>서울 크리스마스 혼잡도 지도</h1>
+  </div>
+  <svg class="sky" viewBox="0 0 156 96" aria-hidden="true">
+    <defs>
+      <g id="fir">
+        <path fill="#052e29" d="M0 0 -13 23 -8 22 -19 40 -11 38 -23 57 23 57 11 38 19 40 8 22 13 23Z"/>
+        <path fill="#fff7e4" d="M0 0 -10 17 -3 14 2 18 6 14 10 17ZM-8 22 -16 35 -7 30 0 34 8 31 16 35 8 22 0 27Z"/>
+        <path stroke="#f7c568" stroke-width="2.8" stroke-linecap="round" stroke-dasharray=".1 6" fill="none" d="M-10 20Q0 26 10 20M-14 39Q0 47 14 39"/>
+        <circle cy="38" r="3" fill="#ea4d43"/><circle cx="-10" cy="50" r="3" fill="#ea4d43"/>
+      </g>
+    </defs>
+    <circle cx="91" cy="42" r="26" fill="#ffdc91"/>
+    <path fill="#427469" d="M0 85Q19 64 41 64L65 49 90 59 126 41 156 59V96H0Z"/>
+    <path stroke="#ffe6ba" stroke-width="2" d="M69 10V63"/>
+    <path fill="#dd4d42" d="M68 5h2v16h-2zM62 26h14l-2 7H64z"/>
+    <path fill="#fff7e1" d="M61 24h16v3H61zM66 33h6l2 31H64z"/>
+    <path fill="#0b403c" d="M0 90V74h17V61h11v10h9V52h13v24h9V65h18V54h12V40h9v23h12V50h18v40Z"/>
+    <path stroke="#ffd98a" stroke-width="4" stroke-dasharray="2 4" d="M23 66v15M43 57v20M81 60v15M94 46v26"/>
+    <use href="#fir" transform="translate(118 20) scale(1.25)"/>
+    <path fill="#ffda77" d="m118 10 2 6 6 1-5 4 2 6-5-4-5 4 2-6-5-4 6-1Z"/>
+    <use href="#fir" transform="translate(145 45) scale(.8)"/>
+    <use href="#fir" transform="translate(53 50) scale(.72)"/>
+    <path fill="#fff9ec" d="M0 96Q32 79 68 85T122 81Q141 74 156 80V96Z"/>
+    <path fill="#c93834" d="M77 71h19v17H77zM98 77h13v12H98z"/>
+    <path stroke="#ffd980" stroke-width="3" d="M86 71v17m18-11v12M76 75h21"/>
+  </svg>
+</header>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 405px;grid-template-rows:1fr;align-items:stretch}
+#stage{position:relative;min-height:0}
+#map{height:100%;width:100%}
+#back,.key{position:absolute;z-index:2;box-shadow:0 2px 10px #14312629}
+#back{left:14px;top:14px}
+.key{bottom:32px;left:50%;transform:translateX(-50%);display:flex;gap:12px;border-radius:20px;padding:9px 14px;background:#fffdf6;white-space:nowrap;font-size:12px;font-weight:650}
+i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:4px}
+article{overflow:auto;padding:20px;min-height:0}
+.line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h2{margin:0;font-size:22px}
+#count{font-size:13px;color:#826234}
+#list{display:grid;gap:6px;margin:14px 0}
+#list button{background:#fffef9;color:var(--pine);border:1px solid #e6d8bb;border-radius:11px;padding:10px 11px;text-align:left;font-size:14px}
+#list button.chosen{border-color:#b63739;background:#fff0e6}
+#list button:hover{border-color:#b63739}
+em{font-style:normal;font-size:12px;color:var(--c);white-space:nowrap}
+small{font-size:12px;font-weight:500;color:#526960}
+#details{border-radius:14px;padding:14px;background:#123f37;color:#fff9ec}
+#details strong{font-size:21px;display:block;margin:5px 0}
+#details small{color:#f9dcab;display:block;line-height:1.65}
+#details b{font-size:15px}
+.mark{background:var(--c);border:2px solid white;box-shadow:0 2px 6px #0003;white-space:nowrap;padding:6px 9px;border-radius:12px}
+.mark.active{outline:3px solid #eab449;z-index:1}
+#list .note{display:block;color:#ad3428}
+#list .sub{margin-top:4px}
+#list .number{border-radius:50%;display:inline-grid;place-items:center;width:20px;height:20px;background:var(--c);color:white;margin-right:5px}
+#status{font-size:12px;margin:6px 0;color:#51665e}
+#refresh{padding:8px 13px}
+@media(max-width:800px){
+main{height:auto;display:block}
+#stage{height:clamp(295px,43dvh,450px)}
+article{padding:13px 14px}
+#list.over{grid-template-columns:repeat(3,minmax(0,1fr))}
+#list.over .line{display:grid;justify-items:center;justify-content:center;gap:2px}
+#list.over button{text-align:center;padding:6px 0}
+#list{margin:10px 0;gap:4px}
+#list button{padding:7px 9px}
+.mark{font-size:12px;padding:5px 6px}
+.key{bottom:25px;padding:6px 10px;gap:8px}
+h2{font-size:19px}
+}
+</style>
+<main>
+<section id="stage"><div id="map"></div><button id="back" hidden>← 서울 전체</button><div class="key"></div></section>
+<article>
+<div class="line"><h2 id="heading">서울 주요 명소</h2><span id="count">9개 지역 / 38개 구역</span></div>
+<div id="status" role="status">서울시 관측값을 불러오는 중입니다.</div>
+<div id="list"></div>
+<div id="details" hidden></div>
+<p>색칠된 범위는 서울시 관측 구역입니다. 구역끼리 겹칠 수 있으며 행사장 내부 인원이나 대기열은 알 수 없습니다.</p>
+<footer><a href="https://data.seoul.go.kr/dataList/OA-21778/A/1/datasetView.do">서울시 실시간 인구데이터 ↗</a><button id="refresh">다시 확인</button></footer>
+</article></main>
+<script src="./map.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const names=['광화문','명동','홍대','강남역','잠실','여의도','성수','이태원','용리단길'];
+const tones={'여유':'#127451','보통':'#245591','약간 붐빔':'#aa5008','붐빔':'#b72e36'};
+$('.key').innerHTML=Object.entries(tones).map(([k,v])=>'<span><i style="--c:'+v+'"></i>'+k+'</span>').join('');
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[127,37.54],zoom:10,attributionControl:false});
+map.addControl(new maplibregl.AttributionControl({compact:false}));
+const ready=new Promise(resolve=>map.once('load',resolve));
+let groups,data,group=-1,focus=-1,markers=[];
+const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'});
+const time=t=>t?fmt.format(new Date(t)):'—';
+function describe(zone){
+ const r=data.results.find(d=>d.area===zone.area),o=r.observation;
+ const level=o?.level||'조회 불가';
+ const flags=[data.fixture&&'샘플 데이터',r.previous&&'조회 실패 / 이전 값',(r.stale||o&&Date.now()-Date.parse(o.observedAt)>data.staleMinutes*60000)&&'갱신 지연',o?.replacement&&'대체 추정치'].filter(Boolean).join(' / ');
+ return {...zone,...r,level,flags,color:tones[level]||'#596765',range:o?o.min.toLocaleString('ko-KR')+'~'+o.max.toLocaleString('ko-KR')+'명':'—',when:time(o?.observedAt)};
+}
+function zones(){return (group<0?groups.map(g=>g[0]):groups[group]).map(describe)}
+function choose(i){
+ if(group<0){group=i;focus=0;draw(true)}
+ else {focus=i;draw(false)}
+}
+function rows(items){
+ const all=group<0;
+ $('#heading').textContent=all?'서울 주요 명소':names[group]+' 주변 혼잡도';
+ $('#count').textContent=all?'9개 지역 / 38개 구역':items.length+'개 관측 구역';
+ $('#list').className=all?'over':'';
+ $('#list').replaceChildren(...items.map((z,i)=>{
+  const b=document.createElement('button');
+  b.style.setProperty('--c',z.color);
+  b.className=i===focus?'chosen':'';
+  b.innerHTML='<div class="line"><span>'+(all?names[i]:'<span class="number">'+(i+1)+'</span>'+z.area)+'</span><em><i></i>'+z.level+'</em></div>'+
+   (all?'':'<div class="line sub"><small>'+z.range+'</small><small>관측 '+z.when.slice(5)+' KST</small></div>')+
+   (z.flags?'<small class="note">'+z.flags+'</small>':'');
+  b.onclick=()=>choose(i);
+  return b;
+ }));
+ $('#details').hidden=all;
+ if(!all){
+  const z=items[focus];
+  $('#details').innerHTML='<b>'+z.area+' / '+z.level+'</b><strong>'+z.range+'</strong><small>'+z.flags+'</small><small>서울시 관측 '+z.when+' KST</small><small>서버 조회 시도 '+time(z.checkedAt)+' KST</small>';
+ }
+}
+function draw(fit){
+ const items=zones(),all=group<0,bounds=new maplibregl.LngLatBounds();
+ $('#back').hidden=all;
+ rows(items);
+ markers.forEach(m=>m.remove());
+ const points=[];
+ const features=items.map((z,i)=>{
+  const box=new maplibregl.LngLatBounds();
+  for(const polygon of z.geometry.coordinates)for(const pt of polygon[0])box.extend(pt);
+  const center=z.center||box.getCenter().toArray();
+  points.push(center);
+  if(all)bounds.extend(center);else bounds.extend(box);
+  return {type:'Feature',geometry:z.geometry,properties:{i,color:z.color,opacity:i===focus?.45:.16,width:i===focus?3:1.3}};
+ });
+ if(!all)features.push(...features.splice(focus,1));
+ map.getSource('areas').setData({type:'FeatureCollection',features});
+ if(fit)map.fitBounds(bounds,{duration:0,padding:{top:all?44:55,bottom:84,left:36,right:36}});
+ const anchors={0:'bottom',1:'top',6:'bottom',7:'top-left',8:'top'};
+ const used=[];
+ markers=items.map((z,i)=>{
+  const b=document.createElement('button');
+  b.className='mark'+(focus===i?' active':'');
+  b.textContent=all?names[i]:i+1;
+  b.title=z.area+' / '+z.level+' '+z.flags;
+  b.setAttribute('aria-label',b.title);
+  b.style.setProperty('--c',z.color);
+  b.onclick=e=>{e.stopPropagation();choose(i)};
+  const pt=map.project(points[i]);
+  const offsets=[[0,0],[0,-36],[0,36],[-36,0],[36,0],[-36,-36],[36,-36],[-36,36],[36,36]];
+  const [dx,dy]=all?[0,0]:offsets.find(([x,y])=>{
+    const px=pt.x+x,py=pt.y+y;
+    return px>16 && px<$('#map').clientWidth-16 && py>18 && py<$('#map').clientHeight-78
+      && !(px<120 && py<62) && used.every(p=>Math.abs(p.x-px)>32||Math.abs(p.y-py)>34);
+  })||[0,0];
+  used.push({x:pt.x+dx,y:pt.y+dy});
+  return new maplibregl.Marker({element:b,anchor:all?anchors[i]||'center':'center',offset:[dx,dy]}).setLngLat(points[i]).addTo(map);
+ });
+}
+$('#back').onclick=()=>{group=focus=-1;draw(true)};
+function failed(){
+ $('#status').textContent=data?'조회 실패 / 이전 값':'조회 불가';
+ if(data)data.results.forEach(r=>r.previous=!!r.observation);
+}
+async function refresh(){
+ $('#refresh').disabled=true;
+ try{
+  const res=await fetch('./crowd.json', {cache:'no-store'});
+  if(!res.ok)return failed();
+  data=await res.json();
+  $('#status').textContent='서버 조회 '+time(data.results[0].checkedAt)+' KST';
+ }catch{failed();
+ }finally{$('#refresh').disabled=false}
+}
+$('#refresh').onclick=async()=>{await refresh();if(data)draw(false)};
+async function init(){
+ const [geo]=await Promise.all([fetch('./areas.json').then(r=>r.json()),refresh(),ready]);
+ groups=geo;
+ map.addSource('areas',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+ map.addLayer({id:'zones',type:'fill',source:'areas',paint:{'fill-color':['get','color'],'fill-opacity':['get','opacity']}});
+ map.addLayer({id:'borders',type:'line',source:'areas',paint:{'line-color':['get','color'],'line-width':['get','width']}});
+ map.on('click','zones',e=>choose(e.features[0].properties.i));
+ map.on('resize',()=>{if(data)draw(true)});
+ if(data)draw(true);
+ setInterval(()=>{if(data)rows(zones())},30000);
+}
+init();
+</script>
+</html>
