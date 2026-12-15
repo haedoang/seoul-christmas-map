@@ -64,7 +64,6 @@ small{font-size:12px;font-weight:500;color:#526960}
 #list .sub{margin-top:4px}
 #list .number{border-radius:50%;display:inline-grid;place-items:center;width:20px;height:20px;background:var(--c);color:white;margin-right:5px}
 #status{font-size:12px;margin:6px 0;color:#51665e}
-#refresh{padding:8px 13px}
 @media(max-width:800px){
 main{height:auto;display:block}
 #stage{height:clamp(295px,43dvh,450px)}
@@ -87,7 +86,7 @@ h2{font-size:19px}
 <div id="list"></div>
 <div id="details" hidden></div>
 <p>색칠된 범위는 서울시 관측 구역입니다. 구역끼리 겹칠 수 있으며 행사장 내부 인원이나 대기열은 알 수 없습니다.</p>
-<footer><a href="https://data.seoul.go.kr/dataList/OA-21778/A/1/datasetView.do">서울시 실시간 인구데이터 ↗</a><button id="refresh">다시 확인</button></footer>
+<footer><a href="https://data.seoul.go.kr/dataList/OA-21778/A/1/datasetView.do">서울시 실시간 인구데이터 ↗</a></footer>
 </article></main>
 <script src="./map.js"></script>
 <script>
@@ -130,7 +129,7 @@ function rows(items){
  $('#details').hidden=all;
  if(!all){
   const z=items[focus];
-  $('#details').innerHTML='<b>'+z.area+' / '+z.level+'</b><strong>'+z.range+'</strong><small>'+z.flags+'</small><small>서울시 관측 '+z.when+' KST</small><small>서버 조회 시도 '+time(z.checkedAt)+' KST</small>';
+  $('#details').innerHTML='<b>'+z.area+' / '+z.level+'</b><strong>'+z.range+'</strong><small>'+z.flags+'</small><small>서울시 관측 '+z.when+' KST</small><small>마지막 업데이트 '+time(z.fetchedAt)+' KST</small>';
  }
 }
 function draw(fit){
@@ -177,16 +176,14 @@ function failed(){
  if(data)data.results.forEach(r=>r.previous=!!r.observation);
 }
 async function refresh(){
- $('#refresh').disabled=true;
  try{
   const res=await fetch('./crowd.json', {cache:'no-store'});
   if(!res.ok)return failed();
   data=await res.json();
-  $('#status').textContent='서버 조회 '+time(data.results[0].checkedAt)+' KST';
- }catch{failed();
- }finally{$('#refresh').disabled=false}
+  const latest=Math.max(...data.results.map(r=>r.fetchedAt ? Date.parse(r.fetchedAt) : 0));
+  $('#status').textContent=latest?'마지막 업데이트 '+time(latest)+' KST':'조회 불가';
+ }catch{failed()}
 }
-$('#refresh').onclick=async()=>{await refresh();if(data)draw(false)};
 async function init(){
  const [geo]=await Promise.all([fetch('./areas.json').then(r=>r.json()),refresh(),ready]);
  groups=geo;
@@ -196,6 +193,11 @@ async function init(){
  map.on('click','zones',e=>choose(e.features[0].properties.i));
  map.on('resize',()=>{if(data)draw(true)});
  if(data)draw(true);
+ setInterval(async()=>{
+  const firstLoad=!data;
+  await refresh();
+  if(data)draw(firstLoad);
+ },300000);
  setInterval(()=>{if(data)rows(zones())},30000);
 }
 init();

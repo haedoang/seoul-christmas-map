@@ -20,7 +20,7 @@ npm start
 
 ## 정적 사이트와 GitHub Actions
 
-`npm run build:pages`로 38곳을 조회하고 dist/site에 지도와 crowd.json을 생성한다. `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/site`로 [정적 지도](http://127.0.0.1:8080/)를 확인한다. 다시 확인 버튼은 배포된 JSON을 다시 읽는다. 지도 배경은 인터넷 연결이 필요하다.
+`npm run build:pages`로 38곳을 조회하고 dist/site에 지도와 crowd.json을 생성한다. `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/site`로 [정적 지도](http://127.0.0.1:8080/)를 확인한다. 공개 지도는 5분마다 배포된 JSON을 다시 읽고 선택한 구역과 지도 위치를 유지한다. 마지막 업데이트는 전체 화면에서는 가장 최근에 성공한 구역의 조회 시각, 상세 카드에서는 해당 구역의 마지막 성공 시각이다. 지도 배경은 인터넷 연결이 필요하다.
 
 - 저장소 Actions Secret SEOUL_API_KEY에 정식 키를 설정한다. 선택 변수 STALE_MINUTES의 기본값은 45다.
 - main 푸시 또는 Actions의 Seoul crowd map에서 Run workflow를 실행하면 테스트 후 빌드한다. 기본값에서는 seoul-map 아티팩트를 하루 보관한다. 다운로드해 압축을 푼 폴더에서 HTTP 서버를 실행하면 된다.
@@ -40,7 +40,7 @@ npm start
 
 GET /api/crowd는 기존 광화문 / 덕수궁 한 곳을, GET /api/crowd?all은 구역별 정규화 결과와 대표 좌표를 배열로 반환한다. 두 요청은 같은 구역의 캐시를 공유한다. observation.observedAt은 서울시 관측 시각, fetchedAt은 마지막 성공 시각, checkedAt은 마지막 조회 시도 완료 시각이다. 화면은 KST로 표시한다. 관측 후 STALE_MINUTES(기본 45분)를 초과하면 갱신 지연, REPLACE_YN이 Y이면 대체 추정치를 함께 표시한다.
 
-서버 프로세스가 구역별로 성공과 실패를 5분간 공유하고 동시 요청을 합친다. 만료 후 첫 요청 때 다시 조회한다. 다시 확인 버튼도 이 캐시를 사용한다. 10초 초과, 통신 오류, 필수값 오류 시 이전 값과 원래 관측 시각을 보존하고 조회 실패를 표시한다. 재시작하면 캐시가 사라진다. 이전 값이 없으면 observation은 null이다.
+서버 프로세스가 구역별로 성공과 실패를 5분간 공유하고 동시 요청을 합친다. 만료 후 첫 요청 때 다시 조회한다. 기존 9곳 화면의 다시 확인 버튼도 이 캐시를 사용한다. 10초 초과, 통신 오류, 필수값 오류 시 이전 값과 원래 관측 시각을 보존하고 조회 실패를 표시한다. 재시작하면 캐시가 사라진다. 이전 값이 없으면 observation은 null이다.
 
 2026-12-15 정식 키로 아홉 구역 모두 11시 05분 KST 관측값을 확인했다. 한 번에 한 장소씩 조회하며 38곳 화면은 대표 9곳을 병렬 조회한 다음 나머지 29곳을 최대 5곳씩 조회한다. 로컬 GET /crowd.json과 GET /api/areas는 같은 캐시를 사용한다. 지도와 목록에서 장소를 바꿀 때는 받은 데이터를 사용한다.
 
